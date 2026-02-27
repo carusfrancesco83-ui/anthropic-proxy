@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>47 Regole della Vendita</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root { --black:#0a0a0a; --yellow:#FFD600; --white:#f5f5f0; --card-bg:#111111; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--black); color:var(--white); font-family:'DM Sans',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+  header {
+    position:sticky; top:0; z-index:100;
+    background:rgba(10,10,10,0.96); backdrop-filter:blur(12px);
+    border-bottom:1px solid #1e1e1e; padding:14px 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+  }
+  .logo { font-family:'Bebas Neue',sans-serif; font-size:1.6rem; letter-spacing:2px; color:var(--yellow); white-space:nowrap; }
+  .logo span { color:var(--white); }
+  .search-wrap { flex:1; max-width:400px; position:relative; }
+  .search-wrap input {
+    width:100%; background:#1c1c1c; border:1px solid #2a2a2a; border-radius:8px;
+    padding:9px 16px 9px 38px; color:var(--white); font-family:'DM Sans',sans-serif;
+    font-size:.88rem; outline:none; transition:border-color .2s;
+  }
+  .search-wrap input:focus { border-color:var(--yellow); }
+  .search-wrap input::placeholder { color:#444; }
+  .search-icon { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:#444; font-size:.9rem; }
+  .counter { font-size:.78rem; color:#555; white-space:nowrap; }
+  .counter span { color:var(--yellow); font-weight:700; }
+
+  .filter-bar { padding:14px 24px; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; border-bottom:1px solid #181818; }
+  .filter-bar::-webkit-scrollbar { display:none; }
+  .filter-btn {
+    background:#181818; border:1px solid #272727; color:#777;
+    padding:5px 15px; border-radius:20px; font-family:'DM Sans',sans-serif;
+    font-size:.78rem; cursor:pointer; white-space:nowrap; transition:all .2s;
+  }
+  .filter-btn:hover { border-color:var(--yellow); color:var(--yellow); }
+  .filter-btn.active { background:var(--yellow); color:#000; border-color:var(--yellow); font-weight:700; }
+
+  .progress-bar-wrap { padding:10px 24px 14px; display:flex; align-items:center; gap:12px; }
+  .progress-track { flex:1; height:3px; background:#1a1a1a; border-radius:2px; overflow:hidden; }
+  .progress-fill { height:100%; background:var(--yellow); border-radius:2px; transition:width .4s ease; }
+  .progress-label { font-size:.73rem; color:#555; white-space:nowrap; }
+  .progress-label span { color:var(--yellow); }
+
+  .grid { padding:20px 24px 80px; display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+
+  .card {
+    background:var(--card-bg); border:1px solid #1e1e1e; border-radius:12px;
+    padding:22px; transition:all .25s ease; position:relative; overflow:hidden;
+    animation:fadeUp .4s ease both;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+  .card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,214,0,.04),transparent); opacity:0; transition:opacity .3s; }
+  .card:hover { border-color:#2e2e2e; transform:translateY(-3px); box-shadow:0 14px 40px rgba(0,0,0,.55); }
+  .card:hover::before { opacity:1; }
+  .card.done { border-color:rgba(255,214,0,.18); background:#0e0e0a; }
+  .card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:12px; gap:10px; }
+
+  .card-num {
+    font-family:'Bebas Neue',sans-serif; font-size:2.8rem; line-height:1;
+    color:var(--yellow); flex-shrink:0; cursor:pointer; transition:all .2s;
+    position:relative; user-select:none;
+  }
+  .card-num:hover { color:#fff; text-shadow:0 0 24px rgba(255,214,0,.7); transform:scale(1.1); }
+  .card-num::after {
+    content:'APPROFONDISCI →';
+    position:absolute; bottom:-16px; left:0;
+    font-family:'DM Sans',sans-serif; font-size:.52rem; letter-spacing:1.5px;
+    color:var(--yellow); opacity:0; transition:opacity .2s; white-space:nowrap; font-weight:700;
+  }
+  .card-num:hover::after { opacity:1; }
+  .card.done .card-num { opacity:.35; }
+
+  .card-actions { display:flex; gap:6px; }
+  .btn-star,.btn-done {
+    width:30px; height:30px; border-radius:7px; border:1px solid #272727;
+    background:transparent; cursor:pointer; display:flex; align-items:center;
+    justify-content:center; font-size:.85rem; transition:all .2s; flex-shrink:0;
+  }
+  .btn-star:hover { border-color:#f59e0b; background:rgba(245,158,11,.1); }
+  .btn-done:hover { border-color:#22c55e; background:rgba(34,197,94,.1); }
+  .btn-star.active { background:rgba(245,158,11,.15); border-color:#f59e0b; }
+  .btn-done.active { background:rgba(34,197,94,.15); border-color:#22c55e; }
+
+  .card-category { display:inline-block; font-size:.62rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#484848; margin-bottom:8px; }
+  .card-title { font-size:.97rem; font-weight:700; color:var(--yellow); line-height:1.3; margin-bottom:5px; }
+  .card-body { font-size:.875rem; color:#999; line-height:1.5; font-weight:300; }
+  .done-check { position:absolute; bottom:14px; right:14px; font-size:.65rem; color:#22c55e; font-weight:700; letter-spacing:1px; opacity:0; transition:opacity .3s; }
+  .card.done .done-check { opacity:1; }
+
+  .empty { grid-column:1/-1; text-align:center; padding:80px 24px; color:#2e2e2e; }
+  .empty-icon { font-size:3rem; margin-bottom:14px; }
+
+  .toast {
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px);
+    background:var(--yellow); color:#000; padding:9px 22px; border-radius:24px;
+    font-weight:700; font-size:.83rem; transition:transform .3s ease; z-index:9999; pointer-events:none;
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+
+  /* OVERLAY */
+  .overlay {
+    position:fixed; inset:0; z-index:500;
+    background:rgba(0,0,0,.88); backdrop-filter:blur(8px);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    opacity:0; pointer-events:none; transition:opacity .3s;
+  }
+  .overlay.open { opacity:1; pointer-events:all; }
+  .detail-panel {
+    background:#111; border:1px solid #2a2a2a; border-radius:16px;
+    width:100%; max-width:680px; max-height:88vh;
+    display:flex; flex-direction:column;
+    transform:translateY(28px); transition:transform .35s ease; overflow:hidden;
+  }
+  .overlay.open .detail-panel { transform:translateY(0); }
+  .detail-header { padding:20px 24px 16px; border-bottom:1px solid #1e1e1e; display:flex; align-items:flex-start; gap:18px; flex-shrink:0; }
+  .detail-num { font-family:'Bebas Neue',sans-serif; font-size:5rem; line-height:1; color:var(--yellow); flex-shrink:0; }
+  .detail-meta { flex:1; min-width:0; }
+  .detail-cat { font-size:.65rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#555; margin-bottom:6px; }
+  .detail-title { font-size:1.25rem; font-weight:700; color:var(--white); line-height:1.3; }
+  .detail-subtitle { font-size:.88rem; color:#666; margin-top:4px; font-weight:300; font-style:italic; }
+  .btn-close {
+    width:34px; height:34px; border-radius:8px; border:1px solid #272727;
+    background:transparent; color:#555; cursor:pointer; font-size:1.1rem;
+    display:flex; align-items:center; justify-content:center; transition:all .2s; flex-shrink:0;
+  }
+  .btn-close:hover { background:#1e1e1e; color:var(--white); border-color:#444; }
+  .detail-body { flex:1; overflow-y:auto; padding:24px; scrollbar-width:thin; scrollbar-color:#2a2a2a transparent; }
+  .detail-body::-webkit-scrollbar { width:4px; }
+  .detail-body::-webkit-scrollbar-thumb { background:#2a2a2a; border-radius:2px; }
+
+  .ai-content { font-size:.92rem; line-height:1.8; color:#bbb; }
+  .ai-content h3 { font-size:.7rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--yellow); margin:22px 0 8px; }
+  .ai-content h3:first-child { margin-top:0; }
+  .ai-content p { margin-bottom:12px; }
+  .ai-content strong { color:var(--white); font-weight:600; }
+  .ai-content em { color:#888; font-style:italic; }
+  .ai-content ul { padding-left:18px; margin-bottom:12px; }
+  .ai-content ul li { margin-bottom:6px; }
+  .ai-content blockquote {
+    border-left:3px solid var(--yellow); padding:10px 16px;
+    background:rgba(255,214,0,.05); border-radius:0 8px 8px 0;
+    margin:14px 0; color:#ccc; font-style:italic;
+  }
+
+  .skeleton-wrap { display:flex; flex-direction:column; gap:10px; }
+  .skel { background:linear-gradient(90deg,#1a1a1a 25%,#222 50%,#1a1a1a 75%); background-size:200% 100%; border-radius:6px; animation:shimmer 1.4s infinite; }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  .skel-h { height:14px; width:45%; margin-bottom:4px; }
+  .skel-l { height:11px; }
+  .skel-l.s80 { width:80%; } .skel-l.s65 { width:65%; } .skel-l.s90 { width:90%; }
+
+  .ai-spinner { display:flex; align-items:center; gap:10px; color:#555; font-size:.8rem; margin-bottom:18px; }
+  .sp { width:6px; height:6px; background:var(--yellow); border-radius:50%; animation:blink 1s ease-in-out infinite; }
+  .sp:nth-child(2){animation-delay:.2s} .sp:nth-child(3){animation-delay:.4s}
+  @keyframes blink { 0%,100%{opacity:.2;transform:scale(.8)} 50%{opacity:1;transform:scale(1)} }
+
+  /* SETUP BANNER */
+  .setup-banner {
+    background: rgba(255,214,0,0.08); border: 1px solid rgba(255,214,0,0.2);
+    border-radius: 10px; padding: 14px 18px; margin-bottom: 16px;
+    font-size: .83rem; color: #aaa; line-height: 1.6;
+  }
+  .setup-banner strong { color: var(--yellow); }
+  .setup-banner a { color: var(--yellow); }
+  .setup-banner code {
+    background: #1a1a1a; padding: 2px 7px; border-radius: 4px;
+    font-family: monospace; font-size: .8rem; color: #ddd;
+  }
+
+  .detail-footer { padding:14px 24px; border-top:1px solid #1e1e1e; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-shrink:0; }
+  .nav-btns { display:flex; gap:8px; }
+  .btn-nav {
+    padding:7px 15px; border-radius:8px; border:1px solid #272727;
+    background:transparent; color:#666; cursor:pointer; font-family:'DM Sans',sans-serif;
+    font-size:.8rem; transition:all .2s;
+  }
+  .btn-nav:hover:not(:disabled) { border-color:var(--yellow); color:var(--yellow); }
+  .btn-nav:disabled { opacity:.3; cursor:not-allowed; }
+  .detail-actions { display:flex; gap:8px; }
+  .btn-detail-star,.btn-detail-done {
+    padding:7px 13px; border-radius:8px; border:1px solid #272727;
+    background:transparent; cursor:pointer; font-family:'DM Sans',sans-serif;
+    font-size:.8rem; transition:all .2s; color:#666;
+  }
+  .btn-detail-star:hover { border-color:#f59e0b; color:#f59e0b; background:rgba(245,158,11,.08); }
+  .btn-detail-done:hover { border-color:#22c55e; color:#22c55e; background:rgba(34,197,94,.08); }
+  .btn-detail-star.active { background:rgba(245,158,11,.15); border-color:#f59e0b; color:#f59e0b; }
+  .btn-detail-done.active { background:rgba(34,197,94,.15); border-color:#22c55e; color:#22c55e; }
+
+  @media(max-width:600px){
+    .logo{font-size:1.2rem} .grid{grid-template-columns:1fr;padding:14px} header{padding:11px 14px}
+    .detail-num{font-size:3.5rem} .detail-title{font-size:1.05rem} .detail-footer{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">47 <span>Regole</span></div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Cerca un consiglio...">
+  </div>
+  <div class="counter">Mostrati <span id="shownCount">47</span>/47</div>
+</header>
+
+<div class="filter-bar">
+  <button class="filter-btn active" data-filter="all">Tutti</button>
+  <button class="filter-btn" data-filter="psicologia">🧠 Psicologia</button>
+  <button class="filter-btn" data-filter="offerta">💡 Offerta</button>
+  <button class="filter-btn" data-filter="copywriting">✍️ Copywriting</button>
+  <button class="filter-btn" data-filter="marketing">📣 Marketing</button>
+  <button class="filter-btn" data-filter="mindset">🔥 Mindset</button>
+  <button class="filter-btn" data-filter="starred">⭐ Preferiti</button>
+  <button class="filter-btn" data-filter="done">✅ Completati</button>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="progress-label">Studiati: <span id="progressLabel">0</span>/47</div>
+</div>
+
+<div class="grid" id="grid"></div>
+<div class="toast" id="toast"></div>
+
+<!-- DETAIL OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="detail-panel">
+    <div class="detail-header">
+      <div class="detail-num" id="dNum">01</div>
+      <div class="detail-meta">
+        <div class="detail-cat" id="dCat"></div>
+        <div class="detail-title" id="dTitle"></div>
+        <div class="detail-subtitle" id="dSub"></div>
+      </div>
+      <button class="btn-close" id="btnClose">✕</button>
+    </div>
+    <div class="detail-body" id="detailBody"></div>
+    <div class="detail-footer">
+      <div class="nav-btns">
+        <button class="btn-nav" id="btnPrev">← Prec.</button>
+        <button class="btn-nav" id="btnNext">Succ. →</button>
+      </div>
+      <div class="detail-actions">
+        <button class="btn-detail-star" id="btnDetailStar">⭐ Preferito</button>
+        <button class="btn-detail-done" id="btnDetailDone">✅ Studiato</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+//  ⚙️  CONFIGURAZIONE — modifica solo questa variabile
+//  Dopo il deploy su Cloudflare, incolla qui l'URL del tuo Worker
+//  Esempio: 'https://anthropic-proxy.tuonome.workers.dev'
+// ================================================================
+const WORKER_URL = 'https://IL-TUO-WORKER.workers.dev';
+// ================================================================
+
+const tips = [
+  {n:1,cat:'psicologia',title:'Gli acquirenti prendono decisioni emotivamente',body:'poi le giustificano con la logica.'},
+  {n:2,cat:'offerta',title:'Vendi la trasformazione',body:'non il prodotto in sé.'},
+  {n:3,cat:'offerta',title:'Comunica il prezzo con sicurezza',body:'poi smetti di parlare.'},
+  {n:4,cat:'offerta',title:'Risolvere un vero problema',body:'vende più velocemente che inseguire un desiderio.'},
+  {n:5,cat:'psicologia',title:'Studia psicologia, bias cognitivi',body:'e linguaggio del corpo, indipendentemente dal settore.'},
+  {n:6,cat:'offerta',title:'Una garanzia forte',body:'genera più vendite che offrire rimborsi.'},
+  {n:7,cat:'marketing',title:'I meme sono tra gli strumenti',body:'di marketing più potenti oggi.'},
+  {n:8,cat:'copywriting',title:'Il copywriting è soprattutto',body:'ricerca, la scrittura viene dopo.'},
+  {n:9,cat:'offerta',title:'La tua offerta deve soddisfare',body:'una domanda esistente, non cercare di inventarla.'},
+  {n:10,cat:'psicologia',title:'Le persone si preoccupano',body:'molto di più di ciò che la tua offerta fa per loro rispetto a cosa sia.'},
+  {n:11,cat:'marketing',title:'Le testimonianze abbinate',body:'a foto reali risultano più credibili.'},
+  {n:12,cat:'mindset',title:'Non ti serve un laptop da 2.000€',body:'un logo costoso o una laurea per avviare un business.'},
+  {n:13,cat:'mindset',title:'La ricchezza nasce',body:"dall'essere prima di tutto utile, poi dal diventare più difficile da ottenere."},
+  {n:14,cat:'offerta',title:'Sii sempre chiaro',body:'sulle tempistiche della tua offerta.'},
+  {n:15,cat:'offerta',title:'Il mercato non è troppo affollato',body:"è la tua offerta che non è ancora abbastanza forte."},
+  {n:16,cat:'offerta',title:'Puoi anche avere difficoltà nelle call',body:'se la tua offerta è davvero valida.'},
+  {n:17,cat:'offerta',title:'Non esiste un prezzo troppo alto',body:'esiste solo un valore troppo basso.'},
+  {n:18,cat:'copywriting',title:'Numeri specifici e dettagli concreti',body:'sono più credibili delle promesse vaghe.'},
+  {n:19,cat:'marketing',title:'Un cliente soddisfatto',body:'è la tua migliore risorsa di marketing.'},
+  {n:20,cat:'psicologia',title:'Vendere significa ascoltare',body:'più che parlare.'},
+  {n:21,cat:'marketing',title:'Il marketing inizia con una profonda',body:'comprensione delle persone.'},
+  {n:22,cat:'copywriting',title:'Usare "tu" e "tuo"',body:'rende il tuo messaggio più personale.'},
+  {n:23,cat:'copywriting',title:"I titoli attirano l'attenzione",body:'ma gli hook la mantengono.'},
+  {n:24,cat:'marketing',title:'Un buon prodotto con un grande marketing',body:'batte un grande prodotto con marketing debole.'},
+  {n:25,cat:'offerta',title:'Quando comunichi il prezzo',body:'dì "È un investimento una tantum di ___" invece di "Il prezzo è ___".'},
+  {n:26,cat:'offerta',title:'Applica prezzi premium',body:'per poter offrire valore premium.'},
+  {n:27,cat:'offerta',title:'Anche un grande prodotto',body:'fatica in un mercato debole.'},
+  {n:28,cat:'marketing',title:'Le tue FAQ devono',body:'rispondere alle obiezioni prima che blocchino le conversioni.'},
+  {n:29,cat:'offerta',title:'Il tuo pitch deve essere',body:'chiaro e durare meno di due minuti.'},
+  {n:30,cat:'mindset',title:'Non sacrificare mai',body:'la tua reputazione per il denaro.'},
+  {n:31,cat:'mindset',title:"All'inizio, dì sì alle opportunità",body:'Più avanti, impara a dire no per crescere.'},
+  {n:32,cat:'psicologia',title:'Prova sociale, scarsità, urgenza',body:'inversione del rischio e bonus creano offerte irresistibili.'},
+  {n:33,cat:'copywriting',title:'Usa parole più forti',body:'per sostituire quelle deboli e potenziare il tuo messaggio.'},
+  {n:34,cat:'mindset',title:'Meno sei disperato',body:'di chiudere una vendita, più guadagni.'},
+  {n:35,cat:'mindset',title:'Va bene allontanarsi',body:'da clienti che ti complicano la vita.'},
+  {n:36,cat:'mindset',title:'Se non puoi aiutare davvero qualcuno',body:'sii onesto.'},
+  {n:37,cat:'offerta',title:'Ci sarà sempre domanda',body:'per soluzioni legate a salute, denaro e relazioni.'},
+  {n:38,cat:'offerta',title:'Competi sul valore, non sul prezzo.',body:''},
+  {n:39,cat:'copywriting',title:'Uno studente di quinta elementare',body:'dovrebbe riuscire a capire ciò che scrivi.'},
+  {n:40,cat:'copywriting',title:'Se la tua offerta è confusa',body:'le persone non compreranno.'},
+  {n:41,cat:'copywriting',title:'Usa le stesse parole del tuo pubblico',body:'per migliorare le conversioni.'},
+  {n:42,cat:'copywriting',title:'Studia i grandi scrittori di narrativa',body:'per imparare a raccontare storie coinvolgenti.'},
+  {n:43,cat:'marketing',title:'Il tuo percorso da zero al successo',body:'è uno dei tuoi strumenti di marketing più potenti.'},
+  {n:44,cat:'copywriting',title:'La scrittura persuasiva',body:'deve sembrare una conversazione, non qualcosa di formale.'},
+  {n:45,cat:'marketing',title:'Le persone preferiscono',body:'vedere il tuo prodotto o servizio in azione.'},
+  {n:46,cat:'mindset',title:'Se non lavoreresti con qualcuno per un anno',body:'non lavorarci nemmeno per un giorno.'},
+  {n:47,cat:'marketing',title:'Dai valore senza aspettarti nulla',body:'in cambio, e nel lungo periodo tornerà moltiplicato.'},
+];
+
+const catLabels={psicologia:'🧠 Psicologia',offerta:'💡 Offerta',copywriting:'✍️ Copywriting',marketing:'📣 Marketing',mindset:'🔥 Mindset'};
+let starred=new Set(JSON.parse(localStorage.getItem('starred47')||'[]'));
+let done=new Set(JSON.parse(localStorage.getItem('done47')||'[]'));
+let currentFilter='all', searchQuery='', currentN=null;
+const aiCache={};
+
+function save(){
+  localStorage.setItem('starred47',JSON.stringify([...starred]));
+  localStorage.setItem('done47',JSON.stringify([...done]));
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2100);
+}
+function updateProgress(){
+  document.getElementById('progressFill').style.width=(done.size/47*100).toFixed(0)+'%';
+  document.getElementById('progressLabel').textContent=done.size;
+}
+
+function render(){
+  const grid=document.getElementById('grid');
+  const q=searchQuery.toLowerCase();
+  let filtered=tips.filter(t=>{
+    const ms=!q||t.title.toLowerCase().includes(q)||t.body.toLowerCase().includes(q)||String(t.n).includes(q);
+    const mf=currentFilter==='all'?true:currentFilter==='starred'?starred.has(t.n):currentFilter==='done'?done.has(t.n):t.cat===currentFilter;
+    return ms&&mf;
+  });
+  document.getElementById('shownCount').textContent=filtered.length;
+  if(!filtered.length){
+    grid.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><p>Nessun risultato trovato.</p></div>';
+    return;
+  }
+  grid.innerHTML=filtered.map((t,i)=>`
+    <div class="card ${done.has(t.n)?'done':''}" style="animation-delay:${i*.03}s" data-n="${t.n}">
+      <div class="card-top">
+        <div class="card-num" data-action="detail" data-n="${t.n}" title="Clicca per approfondire">
+          ${String(t.n).padStart(2,'0')}
+        </div>
+        <div class="card-actions">
+          <button class="btn-star ${starred.has(t.n)?'active':''}" data-action="star" data-n="${t.n}">⭐</button>
+          <button class="btn-done ${done.has(t.n)?'active':''}" data-action="done" data-n="${t.n}">✅</button>
+        </div>
+      </div>
+      <div class="card-category">${catLabels[t.cat]}</div>
+      <div class="card-title">${t.title}</div>
+      ${t.body?`<div class="card-body">${t.body}</div>`:''}
+      <div class="done-check">✓ STUDIATO</div>
+    </div>
+  `).join('');
+  updateProgress();
+}
+
+function openDetail(n){
+  currentN=n;
+  const t=tips.find(x=>x.n===n);
+  document.getElementById('dNum').textContent=String(n).padStart(2,'0');
+  document.getElementById('dCat').textContent=catLabels[t.cat];
+  document.getElementById('dTitle').textContent=t.title;
+  document.getElementById('dSub').textContent=t.body;
+  updateDetailBtns(); updateNavBtns();
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  loadExplanation(t);
+}
+function closeDetail(){
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow='';
+  currentN=null;
+}
+function updateDetailBtns(){
+  document.getElementById('btnDetailStar').classList.toggle('active',starred.has(currentN));
+  document.getElementById('btnDetailDone').classList.toggle('active',done.has(currentN));
+}
+function updateNavBtns(){
+  document.getElementById('btnPrev').disabled=currentN<=1;
+  document.getElementById('btnNext').disabled=currentN>=47;
+}
+
+const workerConfigured = WORKER_URL !== 'https://IL-TUO-WORKER.workers.dev';
+
+async function loadExplanation(t){
+  const body=document.getElementById('detailBody');
+  if(aiCache[t.n]){body.innerHTML=aiCache[t.n];return;}
+
+  // Se il Worker non è ancora configurato, mostra istruzioni
+  if(!workerConfigured){
+    body.innerHTML=`
+      <div class="setup-banner">
+        <strong>⚙️ Configura il Worker per attivare le spiegazioni AI</strong><br><br>
+        1. Vai su <a href="https://dash.cloudflare.com" target="_blank">dash.cloudflare.com</a> → Workers & Pages → Create Worker<br>
+        2. Incolla il codice dal file <code>cloudflare-worker.js</code><br>
+        3. Aggiungi il secret <code>ANTHROPIC_API_KEY</code> nelle impostazioni<br>
+        4. Copia l'URL del Worker e incollalo nella variabile <code>WORKER_URL</code> in questo file HTML<br><br>
+        <em>Consulta il file <strong>cloudflare-worker.js</strong> per le istruzioni complete passo per passo.</em>
+      </div>
+      <div class="ai-content" style="color:#555; font-style:italic">
+        Le spiegazioni approfondite saranno disponibili dopo la configurazione.
+      </div>`;
+    return;
+  }
+
+  body.innerHTML=`
+    <div class="ai-spinner"><div class="sp"></div><div class="sp"></div><div class="sp"></div><span>Analisi in corso...</span></div>
+    <div class="skeleton-wrap">
+      <div class="skel skel-h"></div>
+      <div class="skel skel-l s90"></div><div class="skel skel-l s80"></div><div class="skel skel-l s65"></div>
+      <div class="skel skel-h" style="margin-top:14px"></div>
+      <div class="skel skel-l s80"></div><div class="skel skel-l s90"></div><div class="skel skel-l s65"></div>
+      <div class="skel skel-h" style="margin-top:14px"></div>
+      <div class="skel skel-l s65"></div><div class="skel skel-l s80"></div>
+    </div>`;
+
+  const prompt=`Sei un esperto di vendita, marketing e psicologia del consumatore.
+Spiega in modo approfondito, pratico e coinvolgente questa regola di vendita:
+
+REGOLA #${t.n}: "${t.title}${t.body?' '+t.body:''}"
+Categoria: ${catLabels[t.cat]}
+
+Struttura la risposta SOLO in HTML con questi tag:
+- <h3> per titoli di sezione
+- <p> per paragrafi
+- <strong> per concetti chiave
+- <blockquote> per insight memorabili
+- <ul><li> per liste se utile
+
+Includi queste sezioni:
+1. PERCHÉ FUNZIONA — il principio psicologico o strategico sottostante
+2. ESEMPIO PRATICO — scenario concreto e realistico
+3. COME APPLICARLA — azioni specifiche da fare oggi
+4. ERRORE COMUNE — l'errore più frequente su questo punto
+5. INSIGHT FINALE — una frase potente e memorabile
+
+Scrivi in italiano, tono diretto e professionale. Circa 380-450 parole. Inizia direttamente con il contenuto.`;
+
+  try{
+    const res=await fetch(WORKER_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    const html=data.content?.[0]?.text||'<p>Impossibile caricare la spiegazione.</p>';
+    const wrapped=`<div class="ai-content">${html}</div>`;
+    aiCache[t.n]=wrapped;
+    if(currentN===t.n) body.innerHTML=wrapped;
+  }catch(e){
+    if(currentN===t.n) body.innerHTML='<div class="ai-content"><p style="color:#555">Errore di connessione al Worker. Verifica l\'URL nella variabile WORKER_URL.</p></div>';
+  }
+}
+
+// EVENTS
+document.getElementById('grid').addEventListener('click',e=>{
+  const el=e.target.closest('[data-action]');
+  if(!el) return;
+  e.stopPropagation();
+  const n=+el.dataset.n, action=el.dataset.action;
+  if(action==='detail'){openDetail(n);return;}
+  if(action==='star') starred.has(n)?(starred.delete(n),showToast('Rimosso dai preferiti')):(starred.add(n),showToast('⭐ Aggiunto ai preferiti!'));
+  else if(action==='done') done.has(n)?(done.delete(n),showToast('Rimosso dai completati')):(done.add(n),showToast('✅ Segnato come studiato!'));
+  save(); render();
+});
+
+document.getElementById('btnClose').addEventListener('click',closeDetail);
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target===document.getElementById('overlay'))closeDetail();});
+document.getElementById('btnPrev').addEventListener('click',()=>{if(currentN>1)openDetail(currentN-1);});
+document.getElementById('btnNext').addEventListener('click',()=>{if(currentN<47)openDetail(currentN+1);});
+document.getElementById('btnDetailStar').addEventListener('click',()=>{
+  starred.has(currentN)?(starred.delete(currentN),showToast('Rimosso dai preferiti')):(starred.add(currentN),showToast('⭐ Aggiunto ai preferiti!'));
+  save(); updateDetailBtns(); render();
+});
+document.getElementById('btnDetailDone').addEventListener('click',()=>{
+  done.has(currentN)?(done.delete(currentN),showToast('Rimosso dai completati')):(done.add(currentN),showToast('✅ Segnato come studiato!'));
+  save(); updateDetailBtns(); updateProgress(); render();
+});
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('overlay').classList.contains('open')) return;
+  if(e.key==='Escape') closeDetail();
+  if(e.key==='ArrowLeft'&&currentN>1) openDetail(currentN-1);
+  if(e.key==='ArrowRight'&&currentN<47) openDetail(currentN+1);
+});
+document.getElementById('searchInput').addEventListener('input',e=>{searchQuery=e.target.value;render();});
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); currentFilter=btn.dataset.filter; render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
